@@ -363,6 +363,7 @@ public sealed class LrToolService
             file = saved.File,
             sha256 = saved.Sha256,
             savedUtc = saved.SavedUtc,
+            lightroomVersion = _session.LightroomVersion,   // build granted at registration; null when not connected this session
             catalogRevisions = current.Select(r => new { r.Sequence, r.DocId, r.MentionsPhoto }).ToArray(),
             checkedValues = expect.Count
         };
