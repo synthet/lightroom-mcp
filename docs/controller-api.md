@@ -64,7 +64,7 @@ From one live editing run on a freshly imported raw file at default settings.
 
 - **Writes and saves work.** `setValue` with read-back worked for 22 globals and two masks' `Local*` ids. `lr_save` (the Grid trip) wrote a new settings file within about 1 s, and `lr_verify_saved` passed with 32 values and a current catalog revision.
 - **`createMaskGroup("smart_selection_subject")` does nothing.** It returns `{}` and no mask appears. Create the AI Subject mask with one click on the Masking panel's **Subject** button, then use the API for the rest.
-- **`createMaskGroup("radial_gradient")` can't place the radial.** It adds a group ("Mask 1") with no position, and Lightroom discards that group as soon as another mask is selected. The API has no geometry setter, so radial and brush masks need the GUI.
+- **`createMaskGroup("radial_gradient")` can't place the radial.** It adds a group ("Mask 1") with no position, and Lightroom discards that group as soon as another mask is selected. The API has no dedicated geometry setter, so radial and brush masks need the GUI for now; `setImageSettingsXMP` is untested for this.
 - **These work:** `renameMaskGroup`, `duplicateMaskGroup` (the copy is named `<name> Copy` and is selected afterwards), `invertMaskGroup` (saved as `MaskInverted="true"` on the copied `Mask/Image`), `selectMaskGroup` and `getMaskGroupName`.
   - `getMaskGroupName` returns `{}` until at least one mask exists.
 - **Mask order:** index 1 is the **newest** group. Selecting an index past the end leaves the selection unchanged, so confirm the name before every `Local*` write.
