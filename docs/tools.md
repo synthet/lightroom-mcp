@@ -4,6 +4,11 @@ Canonical tool names and arguments. Change this file before changing `src/Lightr
 
 **Write contract.** Every write needs `confirmed: true` and `expectedPhoto` (a file name such as `DSC_8750`, matched on the base name), unless `skipPhotoCheck: true` is passed after confirming the photo on screen. The current photo comes from the window title `Lightroom - <file>`, since the API has no getter for it. Values far outside the controller range are refused as unit errors (`Temperature` is 0..100, not Kelvin); small overshoots are clamped and flagged. Writes are refused while TourBox Console runs, unless `allowExternalControllers: true`. A write whose outcome is unknown (timeout or lost connection) blocks further writes until `lr_get_values` succeeds. API writes are live but **not saved**; prove persistence with `lr_verify_saved`.
 
+**Known limits** (Lightroom 10.0, 2026-11-23):
+- `lr_set_values` reads every id before writing, so one unreadable id fails the whole batch with `ControllerCallFailed`. `LuminanceNoiseReductionDetail` and `ColorNoiseReductionDetail` can't be read; leave them out (their defaults are 50).
+- Crop ids are lowercase edge coordinates: `cropLeft`, `cropRight`, `cropTop`, `cropBottom`, from 0 to 1.
+- `lr_verify_saved` only knows the parser's global key list, so crop, `LensProfileEnable`, `AutoLateralCA` and `ColorNoiseReductionDetail` always read as missing and fail the check with `SaveUnverified`. Leave them out of `expect`; check the crop from the render's aspect instead.
+
 | Tool | Input | Notes |
 |---|---|---|
 | `lr_get_status` | `{}` | Process and windows, controller port, registration, Lightroom version, `currentPhoto` and its source getter, `externalControllers`, `needsReadback`, settings folder and newest save time |

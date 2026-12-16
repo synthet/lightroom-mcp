@@ -1,6 +1,6 @@
 # lightroom-mcp
 
-MCP server for **Adobe Lightroom Desktop (cloud)**, version 9.x. It is not for Lightroom Classic; for that, see `lightroom-classic-mcp`.
+MCP server for **Adobe Lightroom Desktop (cloud)**, tested live on 9.5.1 and 10.0. It is not for Lightroom Classic; for that, see `lightroom-classic-mcp`.
 
 It drives develop sliders and masks through Adobe's built-in **Lightroom Controller API**, the WebSocket that TourBox uses. It proves edits were actually **saved** by reading Lightroom's settings XMP and catalog. It runs Playwright-style **scenarios** with approval checkpoints. UI the API can't reach falls back to the shared [`WinGuiMcp.Core`](../win-gui-mcp/src/WinGuiMcp.Core).
 
@@ -29,4 +29,4 @@ It drives develop sliders and masks through Adobe's built-in **Lightroom Control
   LightroomMcp scenario run saved-state-report
   LightroomMcp scenario run apply-and-verify --dry-run --param photo=DSC_8750 --param values='{"Exposure2012":0.2}' --param expect='{"global.Exposure2012":0.2}'
   ```
-- **Still to do live:** [docs/LIVE_CHECKLIST.md](docs/LIVE_CHECKLIST.md). The save trigger, photo identity and mask selection names still need a live Lightroom.
+- **Still to do live:** [docs/LIVE_CHECKLIST.md](docs/LIVE_CHECKLIST.md). Saving without the Grid trip, long sessions beside TourBox Console, a full scenario run and undo history still need a live Lightroom.
