@@ -10,7 +10,7 @@ lightroom-mcp returns the WinGuiMcp error envelope ([win-gui-mcp/docs/errors.md]
 | `ControllerCallFailed` | Lightroom answered `success: false` | Check the message name and params (`lr_call`); is a photo open in Edit? |
 | `UnknownParameter` | `getRange` failed for an id | Use Camera Raw ids (`Exposure2012`, `LocalShadows2012`); see `lr_list_parameters` |
 | `ConfirmationRequired` | A write without `confirmed: true` | Preview with `dryRun`, get approval, then resend |
-| `PhotoMismatch` | `expectedPhoto` missing or different from the current photo, or Lightroom didn't report the photo | Check `lr_get_status`. Use `skipPhotoCheck` only after confirming the photo on screen |
+| `PhotoMismatch` | `expectedPhoto` missing or different from the current photo, or Lightroom didn't report the photo | Check `lr_get_status`. Use `skipPhotoCheck` only after confirming the photo on screen. If `lr_get_status` doesn't list the main window, it went hidden and took its title with it: win-gui-mcp's `set_window_state` with `restore` on the last known handle brings it back, then retry |
 | `ExternalControllerActive` | TourBox Console is running | Close it, or pass `allowExternalControllers: true` and leave the device alone |
 | `ReadbackRequired` | An earlier write's outcome is unknown | Call `lr_get_values` for the affected ids |
 | `ReadbackMismatch` | A value didn't read back as written | Check the selected mask and other controllers; read the values and retry |
