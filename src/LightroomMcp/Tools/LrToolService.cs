@@ -280,6 +280,8 @@ public sealed class LrToolService
         return new { ok = true, settings = saved };
     }
 
+    private const double CropTolerance = 0.001;
+
     /// <summary>
     /// Proof of persistence: a settings XMP written at/after <paramref name="sinceUtc"/> that holds the expected values,
     /// and a current catalog revision that references its SHA-256.
@@ -313,8 +315,18 @@ public sealed class LrToolService
             var scope = target[..dot];
             var key = target[(dot + 1)..];
             double? got;
+            var allowed = tolerance;
             if (scope.Equals("global", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!XmpCrsParser.IsGlobalKey(key))
+                {
+                    failures.Add($"{target}: not supported by lr_verify_saved, so it was not checked");
+                    continue;
+                }
                 got = XmpCrsParser.GlobalNumber(saved, key);
+                if (XmpCrsParser.IsCropEdge(key))
+                    allowed = Math.Min(tolerance, CropTolerance);
+            }
             else if (saved.FindCorrection(scope) is { } corr)
                 got = corr.Values.TryGetValue(key.StartsWith("Local", StringComparison.Ordinal) ? key[5..] : key, out var v) ? v : 0;
             else
@@ -322,7 +334,7 @@ public sealed class LrToolService
                 failures.Add($"{target}: no mask named '{scope}' in the saved file");
                 continue;
             }
-            if (got is null || Math.Abs(got.Value - want) > tolerance)
+            if (got is null || Math.Abs(got.Value - want) > allowed)
                 failures.Add($"{target}: saved {got?.ToString() ?? "missing"}, expected {want}");
         }
 
@@ -369,7 +381,8 @@ public sealed class LrToolService
             throw new ToolException(ErrorCodes.InvalidArgument, $"returnView must be one of {string.Join(", ", Views)}, or omitted.");
         var settingsDir = _settings.FindSettingsDir()
             ?? throw new ToolException(LrErrorCodes.SettingsNotFound, "Lightroom Desktop settings folder not found.");
-        var since = DateTimeOffset.UtcNow;
+        // File times come from a coarser clock (steps of up to 15.6 ms), so a file written at once can look older than now.
+        var since = DateTimeOffset.UtcNow.AddMilliseconds(-20);
 
         await _session.CallOkAsync("showView", new JsonArray("square_grid"), ct: ct).ConfigureAwait(false);
         string? path = null;

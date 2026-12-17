@@ -244,6 +244,40 @@ public sealed class ToolServiceTests : IAsyncLifetime
         Assert.True(result["catalogRevisions"]![0]!["MentionsPhoto"]!.GetValue<bool>());
     }
 
+    [Theory]
+    [InlineData("global.CropLeft", 0.2162)]
+    [InlineData("global.cropRight", 0.7492)]    // the controller API's spelling
+    [InlineData("global.cropTop", 0)]
+    [InlineData("global.cropBottom", 1)]
+    [InlineData("global.LensProfileEnable", 1)]
+    [InlineData("global.AutoLateralCA", 0)]
+    [InlineData("global.ColorNoiseReductionDetail", 50)]
+    public void VerifySaved_ChecksCropLensAndNoiseDetail(string key, double saved)
+    {
+        var since = DateTimeOffset.UtcNow.AddSeconds(-5);
+        WriteCatalog(WriteSettings("settings-crop-lens.xmp"));
+
+        Assert.True(J(_svc.VerifySaved(new JsonObject { [key] = saved }, since, null, 0.011))["ok"]!.GetValue<bool>());
+
+        // 0.005 is inside the default tolerance, but half a percent of the frame is a different crop.
+        var off = key.Contains("crop", StringComparison.OrdinalIgnoreCase) ? 0.005 : 1;
+        var ex = Assert.Throws<ToolException>(() => _svc.VerifySaved(new JsonObject { [key] = saved + off }, since, null, 0.011));
+        Assert.Equal(LrErrorCodes.SaveUnverified, ex.Error.Code);
+        Assert.Contains(key, ex.Error.Message);
+    }
+
+    [Fact]
+    public void VerifySaved_NamesUnsupportedKeysApartFromMissingOnes()
+    {
+        var since = DateTimeOffset.UtcNow.AddSeconds(-5);
+        WriteCatalog(WriteSettings("settings-crop-lens.xmp"));
+        var ex = Assert.Throws<ToolException>(() =>
+            _svc.VerifySaved(new JsonObject { ["global.NoSuchKey"] = 1, ["global.Dehaze"] = 5 }, since, null, 0.011));
+        Assert.Equal(LrErrorCodes.SaveUnverified, ex.Error.Code);
+        Assert.Contains("global.NoSuchKey: not supported", ex.Error.Message);
+        Assert.Contains("global.Dehaze: saved missing", ex.Error.Message);
+    }
+
     [Fact]
     public void VerifySaved_FailsWhenNothingWasSavedSince()
     {

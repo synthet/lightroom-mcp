@@ -7,7 +7,8 @@ Canonical tool names and arguments. Change this file before changing `src/Lightr
 **Known limits** (Lightroom 10.0, 2026-11-23):
 - `lr_set_values` reads every id before writing, so one unreadable id fails the whole batch with `ControllerCallFailed`. `LuminanceNoiseReductionDetail` and `ColorNoiseReductionDetail` can't be read; leave them out (their defaults are 50).
 - Crop ids are lowercase edge coordinates: `cropLeft`, `cropRight`, `cropTop`, `cropBottom`, from 0 to 1.
-- `lr_verify_saved` only knows the parser's global key list, so crop, `LensProfileEnable`, `AutoLateralCA` and `ColorNoiseReductionDetail` always read as missing and fail the check with `SaveUnverified`. Leave them out of `expect`; check the crop from the render's aspect instead.
+- `lr_verify_saved` checks a fixed list of global keys (`XmpCrsParser.GlobalKeys`); any other global key fails with `SaveUnverified` and is named as not supported. Global keys ignore case, so the API's `cropLeft` matches the saved `CropLeft`.
+- Crop edges are compared to within 0.001, even when `tolerance` is larger, because they are fractions of the frame. `LensProfileEnable` and `AutoLateralCA` are saved as `1` or `0`; expect those numbers. Lightroom leaves some keys out of the file (`ColorNoiseReductionDetail`, for example), and they read as missing.
 
 | Tool | Input | Notes |
 |---|---|---|

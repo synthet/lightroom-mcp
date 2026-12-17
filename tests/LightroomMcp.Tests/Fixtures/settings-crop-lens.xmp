@@ -1,0 +1,9 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:Exposure2012="+0.20" crs:ColorNoiseReduction="25" crs:ColorNoiseReductionDetail="50"
+   crs:LensProfileEnable="1" crs:AutoLateralCA="0"
+   crs:CropTop="0" crs:CropLeft="0.2162" crs:CropBottom="1" crs:CropRight="0.7492" crs:CropAngle="0"
+   crs:HasCrop="True"/>
+ </rdf:RDF>
+</x:xmpmeta>
