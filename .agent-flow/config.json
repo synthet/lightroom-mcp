@@ -13,7 +13,10 @@
   "requireReview": true,
   "requireHandoff": true,
   "allowSelfApprove": false,
-  "dod": [],
+  "dod": [
+    "dotnet build LightroomMcp.sln",
+    "dotnet test LightroomMcp.sln --no-build --filter \"Category!=Live\""
+  ],
   "dodTimeoutMs": 600000,
   "autoExport": true,
   "defaultBranch": "main",
