@@ -163,14 +163,27 @@ public sealed class LrToolService
         if (values.Count == 0)
             throw new ToolException(ErrorCodes.InvalidArgument, "values must contain at least one parameter, e.g. {\"Exposure2012\": 0.3}.");
 
-        var plan = new List<(string Param, double Before, double Target, bool Clamped, ParamRange Range)>();
+        // Read every id before planning, so one error names all the unreadable ones.
+        var current = new List<(string Param, double Requested, double Before, ParamRange Range)>();
+        var unreadable = new List<string>();
         foreach (var (param, node) in values)
         {
             if (node is null || !TryNumber(node, out var requested))
                 throw new ToolException(ErrorCodes.InvalidArgument, $"Value for '{param}' must be a number.");
             var range = await _params.GetRangeAsync(param, ct).ConfigureAwait(false);
-            var before = await _params.GetValueAsync(param, ct).ConfigureAwait(false)
-                ?? throw new ToolException(LrErrorCodes.ControllerCallFailed, $"Could not read the current value of '{param}'. Is a photo open in Edit?");
+            if (await _params.GetValueAsync(param, ct).ConfigureAwait(false) is { } value)
+                current.Add((param, requested, value, range));
+            else
+                unreadable.Add(param);
+        }
+        if (unreadable.Count > 0)
+            throw new ToolException(LrErrorCodes.ControllerCallFailed,
+                $"Could not read the current value of: {string.Join(", ", unreadable)}. Nothing was written. Is a photo open in Edit? Some ids can't be read at all; leave them out and retry.",
+                new Dictionary<string, object?> { ["unreadable"] = unreadable });
+
+        var plan = new List<(string Param, double Before, double Target, bool Clamped, ParamRange Range)>();
+        foreach (var (param, requested, before, range) in current)
+        {
             var wanted = delta ? before + requested : requested;
             // Far outside the range means a unit mismatch, not an overshoot: the API's Temperature is 0..100
             // (it read 33.5 for a photo saved at 5350 K). Refuse instead of clamping silently.
