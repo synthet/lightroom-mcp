@@ -37,8 +37,14 @@ public static class XmpCrsParser
         "Temperature", "Tint", "Exposure2012", "Contrast2012", "Highlights2012", "Shadows2012", "Whites2012",
         "Blacks2012", "Vibrance", "Saturation", "Texture", "Clarity2012", "Dehaze", "PostCropVignetteAmount",
         "Sharpness", "SharpenRadius", "SharpenDetail", "SharpenEdgeMasking", "LuminanceSmoothing",
-        "LuminanceNoiseReductionDetail", "ColorNoiseReduction"
+        "LuminanceNoiseReductionDetail", "ColorNoiseReduction", "ColorNoiseReductionDetail",
+        "LensProfileEnable", "AutoLateralCA", "CropLeft", "CropTop", "CropRight", "CropBottom"
     ];
+
+    public static bool IsGlobalKey(string key) => GlobalKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Crop edges are fractions of the frame (0 to 1), so they need a tighter tolerance than sliders.</summary>
+    public static bool IsCropEdge(string key) => key.StartsWith("Crop", StringComparison.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> SkipLocal = new(StringComparer.Ordinal)
         { "CurveRefineSaturation", "InputDigest", "InputDigestVersion" };
@@ -57,7 +63,7 @@ public static class XmpCrsParser
             throw new InvalidDataException($"{path} has no rdf:Description; not a Camera Raw settings XMP.");
 
         var top = descriptions[0];
-        var global = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var global = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         foreach (var key in GlobalKeys)
             global[key] = (string?)top.Attribute(Crs + key);
 
