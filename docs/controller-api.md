@@ -78,7 +78,7 @@ From one live editing run on a freshly imported raw file at default settings.
 
 - **Edits aren't saved immediately.** Lightroom Desktop writes settings when you leave the photo, for example to Grid view. API read-back only proves the live value. `lr_verify_saved` checks the saved XMP and the catalog. `showView("square_grid")` triggers a save (`lr_save`); whether a write alone ever saves is open, see [LIVE_CHECKLIST.md](LIVE_CHECKLIST.md).
 - **TourBox writes too.** On 2026-11-07 at 13:58:27, TourBox sent `setValue LocalExposure2012 -0.25` [T]; it was the "unexplained" −0.25 in a GUI session. lr-mcp refuses writes while `TourBox Console.exe` runs, unless `allowExternalControllers: true` is passed.
-- **Whether several clients can connect at once is unknown** [I].
+- **Two clients can be connected at once:** connecting and reading worked while TourBox Console was running (2026-11-07) [L]. Long sessions side by side are untested; see check 7 in [LIVE_CHECKLIST.md](LIVE_CHECKLIST.md).
 
 ## Saved state
 

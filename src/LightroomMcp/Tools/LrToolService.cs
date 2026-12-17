@@ -239,7 +239,8 @@ public sealed class LrToolService
 
     public async Task<object> SelectMaskAsync(string selector, bool component, CancellationToken ct)
     {
-        // selectMaskGroup / selectMaskComponent take a 1-based index or "-1"/"+1" (relative). Unconfirmed live.
+        // selectMaskGroup / selectMaskComponent take a 1-based index or "-1"/"+1" (relative).
+        // Selecting a group by index is confirmed live on Lightroom 10.0; relative and component selection are not.
         var message = component ? "selectMaskComponent" : "selectMaskGroup";
         JsonNode arg = int.TryParse(selector, out var idx) && !selector.StartsWith('+') && !selector.StartsWith('-')
             ? JsonValue.Create(idx)
