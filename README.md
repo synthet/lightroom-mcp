@@ -13,7 +13,7 @@ It drives develop sliders and masks through Adobe's built-in **Lightroom Control
 ## Setup
 
 1. **Enable the API.** In Lightroom: Preferences > Interface > **Enable external controllers**, then restart Lightroom.
-2. **Build** with .NET SDK 10 (pinned in `global.json`). It needs a sibling checkout at `..\win-gui-mcp` on branch `feat/core-and-scenarios` or later:
+2. **Build** with .NET SDK 10 (pinned in `global.json`). It needs a sibling checkout at `..\win-gui-mcp` on branch `main`:
    ```
    dotnet build LightroomMcp.sln
    dotnet test LightroomMcp.sln
