@@ -13,6 +13,8 @@ dotnet run --project src/LightroomMcp -- scenario run <name> --dry-run
 
 Builds need `..\win-gui-mcp` checked out beside this repo, because Core is a ProjectReference.
 
+`agent-flow submit` runs the build and the non-live tests first (`dod` in `.agent-flow/config.json`), so a .NET 10 SDK must be on `PATH`.
+
 ## Rules
 
 - **Specs first.** Tool names and arguments come from [docs/tools.md](docs/tools.md), errors from [docs/errors.md](docs/errors.md). Update them before the code.
