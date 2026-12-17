@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Sibling checkout: D:\Projects\win-gui-mcp. Consumed by reference, never vendored (LIGHTROOM_BOUNDARIES_CONSTITUTION). -->
+    <!-- Sibling checkout: ..\win-gui-mcp, beside this repo. Consumed by reference, never vendored (LIGHTROOM_BOUNDARIES_CONSTITUTION). -->
     <ProjectReference Include="..\..\..\win-gui-mcp\src\WinGuiMcp.Core\WinGuiMcp.Core.csproj" />
   </ItemGroup>
 
