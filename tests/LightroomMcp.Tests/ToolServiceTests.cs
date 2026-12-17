@@ -82,6 +82,24 @@ public sealed class ToolServiceTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SetValues_ListsEveryUnreadableIdAndWritesNothing(bool dryRun)
+    {
+        _server.Unreadable.UnionWith(["Contrast2012", "Highlights2012"]);
+        // Exposure2012 is readable but far out of range: the unreadable ids are still reported first, together.
+        var values = new JsonObject { ["Shadows2012"] = 30, ["Contrast2012"] = 5, ["Exposure2012"] = 5000, ["Highlights2012"] = -5 };
+
+        var ex = await Assert.ThrowsAsync<ToolException>(() => _svc.SetValuesAsync(values, false, Ok(), dryRun, default));
+
+        Assert.Equal(LrErrorCodes.ControllerCallFailed, ex.Error.Code);
+        Assert.Contains("Contrast2012, Highlights2012", ex.Error.Message);
+        Assert.DoesNotContain("Shadows2012", ex.Error.Message);
+        Assert.Equal(["Contrast2012", "Highlights2012"], Assert.IsAssignableFrom<IEnumerable<string>>(ex.Error.Details!["unreadable"]));
+        Assert.DoesNotContain("setValue", _server.Messages);
+    }
+
+    [Theory]
     [InlineData(false, "DSC_8750", LrErrorCodes.ConfirmationRequired)]
     [InlineData(true, null, LrErrorCodes.PhotoMismatch)]
     [InlineData(true, "DSC_9999", LrErrorCodes.PhotoMismatch)]

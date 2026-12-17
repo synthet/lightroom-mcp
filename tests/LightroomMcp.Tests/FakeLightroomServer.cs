@@ -30,6 +30,8 @@ public sealed class FakeLightroomServer : IAsyncDisposable
     public bool ApproveRegistration { get; set; } = true;
     /// <summary>When true, setValue reports success but does not change the value (simulates interference).</summary>
     public bool IgnoreWrites { get; set; }
+    /// <summary>Ids that have a range but whose getValue fails (Lightroom 10.0 does this for two noise-reduction sliders).</summary>
+    public HashSet<string> Unreadable { get; } = new(StringComparer.Ordinal);
     public int Port { get; }
     /// <summary>When set, showView("square_grid") writes this settings XMP (named by its SHA-256) like Lightroom's save.</summary>
     public (string Dir, string Xmp)? SaveOnGrid { get; set; }
@@ -116,7 +118,7 @@ public sealed class FakeLightroomServer : IAsyncDisposable
                 return Ranges.TryGetValue(p, out var range) ? (true, range.DeepClone(), true) : (false, null, true);
             case "getValue":
                 var key = args[0]!.GetValue<string>();
-                return Ranges.ContainsKey(key) ? (true, new JsonArray(Values.GetValueOrDefault(key) + 1e-9), true) : (false, null, true);
+                return Ranges.ContainsKey(key) && !Unreadable.Contains(key) ? (true, new JsonArray(Values.GetValueOrDefault(key) + 1e-9), true) : (false, null, true);
             case "setValue":
                 if (!IgnoreWrites)
                     Values[args[0]!.GetValue<string>()] = args[1]!.GetValue<double>();
