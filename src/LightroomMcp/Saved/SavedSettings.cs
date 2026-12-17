@@ -25,7 +25,7 @@ public sealed record SavedSettings(
 /// Parses a Lightroom Desktop develop-settings XMP (the files in Data\&lt;catalog&gt;\settings\, named by SHA-256).
 /// Mask ("Correction") values are stored on a different scale from the sliders: LocalExposure2012 is EV / 4,
 /// every other Local* value is slider / 100. <see cref="Parse"/> returns slider units.
-/// Ported from image-scoring-skills' lr_settings_readback.py (session d606a64e, 2026-11-07).
+/// Ported from image-scoring-skills' lr_settings_readback.py (2026-11-07).
 /// </summary>
 public static class XmpCrsParser
 {

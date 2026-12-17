@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "dotnet",
       "args": ["run", "--project", "src/LightroomMcp/LightroomMcp.csproj", "--no-build"],
-      "cwd": "D:\Projects\lightroom-mcp"
+      "cwd": "C:/path/to/lightroom-mcp"
     }
   }
 }
