@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: synthet/win-gui-mcp
-          ref: feat/core-and-scenarios
+          ref: main
           path: win-gui-mcp
       - uses: actions/setup-dotnet@v4
         with:
