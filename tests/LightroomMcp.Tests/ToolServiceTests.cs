@@ -242,6 +242,19 @@ public sealed class ToolServiceTests : IAsyncLifetime
         }, since, "DSC_8750", 0.011));
         Assert.Equal(sha, result["sha256"]!.GetValue<string>());
         Assert.True(result["catalogRevisions"]![0]!["MentionsPhoto"]!.GetValue<bool>());
+        Assert.Null(result["lightroomVersion"]);   // not connected in this test: no build to report
+    }
+
+    [Fact]
+    public async Task VerifySaved_RecordsTheConnectedLightroomBuild()
+    {
+        await _svc.ConnectAsync(CancellationToken.None);
+        var since = DateTimeOffset.UtcNow.AddSeconds(-5);
+        var sha = WriteSettings();
+        WriteCatalog(sha);
+        var result = J(_svc.VerifySaved(new JsonObject { ["global.Exposure2012"] = 0.2 }, since, "DSC_8750", 0.011));
+        Assert.Equal("9.5.1", result["lightroomVersion"]!.GetValue<string>());
+        Assert.Equal(sha, result["sha256"]!.GetValue<string>());
     }
 
     [Theory]
