@@ -1,4 +1,6 @@
-# lightroom-mcp
+<img src="assets/icon-256.png" width="96" height="96" alt="Lightroom Desktop MCP icon">
+
+# Lightroom Desktop MCP
 
 MCP server for **Adobe Lightroom Desktop (cloud)**, tested live on 9.5.1 and 10.0. It is not for Lightroom Classic; for that, see `lightroom-classic-mcp`.
 
