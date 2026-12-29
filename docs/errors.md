@@ -12,7 +12,7 @@ lightroom-mcp returns the WinGuiMcp error envelope ([win-gui-mcp/docs/errors.md]
 | `ConfirmationRequired` | A write without `confirmed: true` | Preview with `dryRun`, get approval, then resend |
 | `PhotoMismatch` | `expectedPhoto` missing or different from the current photo, or Lightroom didn't report the photo | Check `lr_get_status`. Use `skipPhotoCheck` only after confirming the photo on screen. If `lr_get_status` doesn't list the main window, it went hidden and took its title with it: win-gui-mcp's `set_window_state` with `restore` on the last known handle brings it back, then retry |
 | `ExternalControllerActive` | TourBox Console is running | Close it, or pass `allowExternalControllers: true` and leave the device alone |
-| `ReadbackRequired` | An earlier write's outcome is unknown | Call `lr_get_values` for the affected ids |
+| `ReadbackRequired` | An earlier write's outcome is unknown (`lr_set_values` or a writing `lr_call` timed out or lost the connection). `details.pending` lists the ids still to read back | Call `lr_get_values` for the ids in `details.pending`; an id that reads back empty doesn't count |
 | `ReadbackMismatch` | A value didn't read back as written | Check the selected mask and other controllers; read the values and retry |
 | `SettingsNotFound` | No settings folder or file | Has Lightroom saved anything yet? Leave the photo to make it save |
 | `SaveUnverified` | No file saved since `sinceUtc`, a value differs, or the catalog doesn't reference the file | Make Lightroom save (leave the photo), then verify again |

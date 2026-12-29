@@ -138,10 +138,13 @@ public sealed class LrToolService
             throw new ToolException(ErrorCodes.InvalidArgument, "Pass at least one parameter id, e.g. [\"Exposure2012\"].");
 
         var values = new JsonObject();
+        var readBack = new List<string>();
         foreach (var p in parameters)
         {
             var range = await _params.GetRangeAsync(p, ct).ConfigureAwait(false);
             var raw = await _params.GetValueAsync(p, ct).ConfigureAwait(false);
+            if (raw is not null)
+                readBack.Add(p);
             values[p] = new JsonObject
             {
                 ["value"] = raw is null ? null : range.Round(raw.Value),
@@ -150,7 +153,8 @@ public sealed class LrToolService
                 ["step"] = range.SmallIncrement
             };
         }
-        _guard.MarkReadbackDone();
+        // Only a slider that actually read back lifts a block on it; an empty read proves nothing.
+        _guard.MarkReadback(readBack);
         return new { ok = true, values };
     }
 
@@ -213,7 +217,7 @@ public sealed class LrToolService
             }
             catch (ToolException ex) when (ex.Error.Code is ErrorCodes.Timeout or LrErrorCodes.ControllerUnavailable)
             {
-                _guard.MarkOutcomeUnknown($"setValue {p.Param}={p.Target} got {ex.Error.Code}");
+                _guard.MarkOutcomeUnknown($"setValue {p.Param}={p.Target} got {ex.Error.Code}", [p.Param]);
                 throw;
             }
 
@@ -445,13 +449,25 @@ public sealed class LrToolService
             throw new ToolException(ErrorCodes.InvalidArgument, "message is required.");
         if (message is "register" or "close")
             throw new ToolException(ErrorCodes.InvalidArgument, $"'{message}' is managed by lr_connect.");
-        if (!ReadOnlyMessages.Contains(message))
+        var readOnly = ReadOnlyMessages.Contains(message);
+        if (!readOnly)
         {
             var (photo, _) = await ProbeCurrentPhotoAsync(ct).ConfigureAwait(false);
             _guard.Check(req, photo);
         }
-        var reply = await _session.CallAsync(message, args, obj, ct: ct).ConfigureAwait(false);
-        return new { ok = reply.Success, message, readOnly = ReadOnlyMessages.Contains(message), response = reply.Response };
+        ControllerReply reply;
+        try
+        {
+            reply = await _session.CallAsync(message, args, obj, ct: ct).ConfigureAwait(false);
+        }
+        catch (ToolException ex) when (!readOnly && ex.Error.Code is ErrorCodes.Timeout or LrErrorCodes.ControllerUnavailable)
+        {
+            // Same rule as lr_set_values: an unknown outcome blocks writes until a read. setValue names its slider.
+            string[] named = message == "setValue" && args is [JsonValue first, ..] && first.TryGetValue(out string? id) ? [id] : [];
+            _guard.MarkOutcomeUnknown($"{message} got {ex.Error.Code}", named);
+            throw;
+        }
+        return new { ok = reply.Success, message, readOnly, response = reply.Response };
     }
 
     public object Capture(string outputPath, int? handle, int? x, int? y, int? width, int? height, double scale)
