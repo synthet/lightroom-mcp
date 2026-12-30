@@ -159,6 +159,47 @@ public sealed class ToolServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SetValues_Timeout_BlocksWritesUntilThatSliderReadsBack()
+    {
+        _server.NoReply.Add("setValue");   // the write times out: did it apply?
+        var timeout = await Assert.ThrowsAsync<ToolException>(() =>
+            _svc.SetValuesAsync(new JsonObject { ["Exposure2012"] = 0.3 }, false, Ok(), false, default));
+        Assert.Equal(ErrorCodes.Timeout, timeout.Error.Code);
+        _server.NoReply.Clear();
+
+        // A different slider, or the right one coming back empty, does not lift the block.
+        _server.Unreadable.Add("Exposure2012");
+        await _svc.GetValuesAsync(["Shadows2012", "Exposure2012"], default);
+        var blocked = await Assert.ThrowsAsync<ToolException>(() =>
+            _svc.SetValuesAsync(new JsonObject { ["Shadows2012"] = 10 }, false, Ok(), false, default));
+        Assert.Equal(LrErrorCodes.ReadbackRequired, blocked.Error.Code);
+        Assert.Contains("Exposure2012", blocked.Error.Message);
+
+        _server.Unreadable.Clear();
+        await _svc.GetValuesAsync(["Exposure2012"], default);
+        await _svc.SetValuesAsync(new JsonObject { ["Shadows2012"] = 10 }, false, Ok(), false, default);
+        Assert.Equal(10.0, _server.Values["Shadows2012"]);
+    }
+
+    [Fact]
+    public async Task CallRaw_WriteTimeout_BlocksLaterWritesUntilARead()
+    {
+        _server.NoReply.Add("resetAllDevelopAdjustments");
+        var timeout = await Assert.ThrowsAsync<ToolException>(() =>
+            _svc.CallRawAsync("resetAllDevelopAdjustments", null, null, Ok(), default));
+        Assert.Equal(ErrorCodes.Timeout, timeout.Error.Code);
+        _server.NoReply.Clear();
+
+        var blocked = await Assert.ThrowsAsync<ToolException>(() =>
+            _svc.SetValuesAsync(new JsonObject { ["Exposure2012"] = 0.3 }, false, Ok(), false, default));
+        Assert.Equal(LrErrorCodes.ReadbackRequired, blocked.Error.Code);
+
+        await _svc.GetValuesAsync(["Exposure2012"], default);
+        await _svc.SetValuesAsync(new JsonObject { ["Exposure2012"] = 0.3 }, false, Ok(), false, default);
+        Assert.Equal(0.3, _server.Values["Exposure2012"]);
+    }
+
+    [Fact]
     public async Task SetValues_FarOutsideRange_IsAUnitErrorNotAClamp()
     {
         _server.Ranges["Temperature"] = new JsonArray(0, 100, 1, 1, 5);   // observed live: 0..100, not Kelvin

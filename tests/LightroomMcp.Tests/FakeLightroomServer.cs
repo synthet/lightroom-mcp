@@ -32,6 +32,8 @@ public sealed class FakeLightroomServer : IAsyncDisposable
     public bool IgnoreWrites { get; set; }
     /// <summary>Ids that have a range but whose getValue fails (Lightroom 10.0 does this for two noise-reduction sliders).</summary>
     public HashSet<string> Unreadable { get; } = new(StringComparer.Ordinal);
+    /// <summary>Messages that get no reply, so the client times out (simulates a write whose outcome is unknown).</summary>
+    public HashSet<string> NoReply { get; } = new(StringComparer.Ordinal);
     public int Port { get; }
     /// <summary>When set, showView("square_grid") writes this settings XMP (named by its SHA-256) like Lightroom's save.</summary>
     public (string Dir, string Xmp)? SaveOnGrid { get; set; }
@@ -101,6 +103,8 @@ public sealed class FakeLightroomServer : IAsyncDisposable
             var id = req["requestId"]!.GetValue<string>();
             var message = req["message"]!.GetValue<string>();
             var args = req["params"]?.AsArray() ?? [];
+            if (NoReply.Contains(message))
+                continue;
             var (ok, response, reply) = Handle(message, args);
             if (reply)
                 await SendAsync(new JsonObject { ["response"] = response, ["success"] = ok, ["requestId"] = id });

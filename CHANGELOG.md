@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Read-back block after an unknown write: only a read of the affected slider that returns a value lifts it now, not any `lr_get_values` call. A writing `lr_call` that times out or loses the connection sets the same block. `ReadbackRequired` lists the pending ids in `details.pending`.
+
 ### Added
 - `lr_save` (Grid-trip save that only reports success when a new settings file appears), `lr_render_preview`, and `lr_get_photo_state`.
 - Current photo is read from the Lightroom window title, since the controller API has no getter for it (confirmed against LrControllerAPI 9.5.1 and live).
